@@ -60,6 +60,12 @@ services:
             file: docker-compose.base.yml
             service: zookeeper
         logging: *default-logging
+        environment:
+            # 每小时检查一次旧快照/日志(默认 0=关闭,会无限堆积).
+            # ClickHouse 的复制表把 zxid 写在 ZooKeeper, 攒到 2026-11 时
+            # datalog 已 78G、快照 9256 个, 按当时增速约 7G/天.
+            ZOO_AUTOPURGE_PURGEINTERVAL: 1
+            ZOO_AUTOPURGE_SNAPRETAINCOUNT: 3
         volumes:
             - zookeeper-datalog:/datalog
             - zookeeper-data:/data

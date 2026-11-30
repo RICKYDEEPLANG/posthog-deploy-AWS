@@ -201,7 +201,8 @@ services:
             retries: 10
 
     zookeeper:
-        image: zookeeper:3.7.0
+        # digest 固定,防止重建时误拉其他镜像
+        image: zookeeper:3.7.0@sha256:341cf7411329fd5a3ea37640073e7b8f063175168c0f0d99179e9606e035a80c
         restart: on-failure
 
     kafka:
