@@ -601,8 +601,14 @@ services:
             file: docker-compose.base.yml
             service: hypercache-server
         logging: *default-logging
+        # hypercache-server exits 0 if it cannot reach Redis at startup, and
+        # the base file's `restart: on-failure` never restarts on exit 0. In
+        # 2026-07-08 it raced redis7 on a stack restart, failed DNS, and stayed
+        # down for 4 months (all /array/* and /surveys requests 502'd).
+        restart: always
         depends_on:
-            - redis7
+            redis7:
+                condition: service_healthy
 
     kafka-init:
         image: docker.redpanda.com/redpandadata/redpanda:v25.1.9
